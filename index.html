@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JMCWorld — Упрощенная установка для Minecraft Java</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0d0d;
+            color: #ffffff;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        .minecraft-gradient {
+            background: linear-gradient(135deg, #38b000 0%, #008000 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+        }
+
+        .glass-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(56, 176, 0, 0.15) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        .hero-glow {
+            position: absolute;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(56, 176, 0, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: -1;
+            top: -10vw;
+            right: -10vw;
+        }
+
+        .step-number {
+            background: rgba(56, 176, 0, 0.2);
+            color: #38b000;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(56, 176, 0, 0.5);
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(56, 176, 0, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(56, 176, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(56, 176, 0, 0); }
+        }
+        .pulse-btn {
+            animation: pulse-green 2s infinite;
+        }
+
+        .tilt-inner {
+            transform: translateZ(50px);
+        }
+
+        /* Modal Styles */
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            transform: scale(0.9);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal-backdrop.active .modal-content {
+            transform: scale(1);
+        }
+        
+        /* Custom Scrollbar for License */
+        .license-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .license-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .license-scroll::-webkit-scrollbar-thumb {
+            background: #38b000;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <!-- Модальное окно соглашения -->
+    <div id="eulaModal" class="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="modal-content glass-card max-w-lg w-full rounded-3xl p-8 border-white/10 shadow-2xl bg-[#141414]">
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-12 h-12 minecraft-gradient rounded-xl flex items-center justify-center">
+                    <i class="fas fa-balance-scale text-white text-xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold">Лицензия и условия</h2>
+            </div>
+            
+            <div class="space-y-4 text-gray-400 text-sm overflow-y-auto max-h-[45vh] pr-4 mb-6 license-scroll">
+                <p class="font-semibold text-white">MIT License</p>
+                <div class="p-4 bg-white/5 rounded-xl border border-white/5 font-mono text-[10px] leading-relaxed text-gray-300">
+                    Copyright (c) 2026 ScriptManLoader<br><br>
+                    Permission is hereby granted, free of charge, to any person obtaining a copy
+                    of this software and associated documentation files (the "Software"), to deal
+                    in the Software without restriction, including without limitation the rights
+                    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+                    copies of the Software, and to permit persons to whom the Software is
+                    furnished to do so, subject to the following conditions:<br><br>
+                    The above copyright notice and this permission notice shall be included in all
+                    copies or substantial portions of the Software.<br><br>
+                    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+                    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+                    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+                    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+                    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+                    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+                    SOFTWARE.
+                </div>
+                <p class="text-xs italic">Дополнительно: JMCWorld не собирает персональные данные и взаимодействует с файлами игры только для обеспечения функционала установки.</p>
+            </div>
+
+            <div class="flex items-start space-x-3 mb-8 p-3 hover:bg-white/5 rounded-xl transition">
+                <input type="checkbox" id="eulaCheckbox" class="mt-1 w-5 h-5 rounded border-gray-500 text-green-600 focus:ring-green-500 bg-transparent cursor-pointer">
+                <label for="eulaCheckbox" class="text-sm text-gray-300 leading-snug cursor-pointer">
+                    Я принимаю условия MIT License, 
+                    <button type="button" onclick="openModal('privacyModal')" class="text-blue-500 hover:text-blue-400 font-semibold underline underline-offset-2">Политику конфиденциальности</button> 
+                    и 
+                    <button type="button" onclick="openModal('disclaimerModal')" class="text-blue-500 hover:text-blue-400 font-semibold underline underline-offset-2">Отказ от ответственности</button>
+                </label>
+            </div>
+
+            <div class="flex space-x-3">
+                <button onclick="closeModal('eulaModal')" class="flex-1 px-6 py-3 rounded-xl border border-white/10 text-gray-400 font-bold hover:bg-white/5 transition">Отмена</button>
+                <a href="https://github.com/scriptmanloader/DownloadJMCLoader/raw/refs/heads/main/JMCInstaller.exe" 
+                   id="downloadBtn" 
+                   class="flex-1 px-6 py-3 rounded-xl bg-green-600 text-white font-bold text-center opacity-50 pointer-events-none transition-all">
+                    Принять и скачать
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Политика конфиденциальности -->
+    <div id="privacyModal" class="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4">
+        <div class="modal-content glass-card max-w-2xl w-full rounded-3xl p-8 border-white/10 shadow-2xl bg-[#141414]">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-user-shield text-blue-500 text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">Политика конфиденциальности</h2>
+                </div>
+                <button onclick="closeModal('privacyModal')" class="text-gray-500 hover:text-white transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="space-y-4 text-gray-400 text-sm overflow-y-auto max-h-[60vh] pr-4 license-scroll">
+                <h3 class="text-white font-bold">1. Сбор данных</h3>
+                <p>Программа JMCWorld является локальным инструментом. Разработчик не собирает, не хранит и не передает ваши персональные данные (имена, адреса, почту) на внешние серверы.</p>
+                
+                <h3 class="text-white font-bold">2. Доступ к файлам</h3>
+                <p>Программа запрашивает доступ к папке .minecraft исключительно для выполнения операций копирования, перемещения и удаления файлов игрового контента (карты, ресурс-паки), указанных в файле конфигурации пакета.</p>
+
+                <h3 class="text-white font-bold">3. Внешние ресурсы</h3>
+                <p>При нажатии на ссылки (Telegram, GitHub), вы переходите на сторонние платформы, которые имеют собственную политику конфиденциальности.</p>
+                
+                <h3 class="text-white font-bold">4. Изменения</h3>
+                <p>Мы оставляем за собой право обновлять данный документ. Актуальная версия всегда доступна на этом сайте.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Отказ от ответственности -->
+    <div id="disclaimerModal" class="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4">
+        <div class="modal-content glass-card max-w-lg w-full rounded-3xl p-8 border-white/10 shadow-2xl bg-[#141414]">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-yellow-500/20 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-yellow-500 text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">Отказ от ответственности</h2>
+                </div>
+                <button onclick="closeModal('disclaimerModal')" class="text-gray-500 hover:text-white transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="space-y-4 text-gray-400 text-sm">
+                <p>1. JMCWorld <b>не является</b> официальным продуктом Mojang AB или Microsoft. Разработчик ScriptManLoader никак не связан с разработчиками игры Minecraft.</p>
+                <p>2. Программное обеспечение предоставляется по принципу "как есть" (AS IS). Разработчики не несут ответственности за возможную порчу файлов игры, потерю данных или нестабильную работу Minecraft после установки сторонних модов/карт от других пользователей.</p>
+                <p>3. Вы используете данную программу на свой собственный страх и риск. Всегда делайте резервные копии своих миров перед установкой нового контента.</p>
+                <div class="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl text-yellow-200/80 text-xs">
+                    Использование сторонних модификаций может нарушать правила некоторых серверов. Пожалуйста, убедитесь, что ваши действия не противоречат правилам площадок, на которых вы играете.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Навигация -->
+    <nav class="fixed w-full z-50 bg-[#0d0d0d]/80 backdrop-blur-md border-b border-white/5">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 minecraft-gradient rounded-lg flex items-center justify-center shadow-lg">
+                    <i class="fas fa-cube text-white text-xl"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight">JMC<span class="text-green-500">World</span></span>
+            </div>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-400">
+                <a href="#about" class="hover:text-white transition">Принцип работы</a>
+                <a href="#how" class="hover:text-white transition">Инструкция</a>
+                <a href="#features" class="hover:text-white transition">Создателям</a>
+                <div class="flex items-center space-x-4 border-l border-white/10 pl-8">
+                    <a href="https://t.me/javaminecraftworld" target="_blank" class="text-green-500 hover:text-green-400 flex items-center">
+                        <i class="fab fa-telegram-plane mr-2"></i> Канал
+                    </a>
+                    <a href="https://t.me/JMCWorldBot" target="_blank" class="text-blue-400 hover:text-blue-300 flex items-center">
+                        <i class="fas fa-robot mr-2"></i> Бот / Предложения
+                    </a>
+                </div>
+            </div>
+            <button onclick="openModal('eulaModal')" class="bg-white text-black px-5 py-2 rounded-full text-sm font-bold hover:bg-gray-200 transition">Скачать</button>
+        </div>
+    </nav>
+
+    <!-- Hero Секция -->
+    <section class="relative pt-48 pb-32 overflow-hidden">
+        <div class="hero-glow"></div>
+        <div class="container mx-auto px-6 flex flex-col items-center text-center">
+            <div class="inline-block px-4 py-1.5 mb-6 rounded-full bg-green-500/10 border border-green-500/20 text-green-500 text-xs font-bold uppercase tracking-widest">
+                Установка контента без лишних папок
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
+                Установка модов в <br><span class="text-transparent bg-clip-text minecraft-gradient">один клик</span>
+            </h1>
+            <p class="text-gray-400 text-lg md:text-xl max-w-2xl mb-10">
+                JMCWorld автоматически устанавливает карты и ресурс-паки. Программа считывает инструкции из файлов <b>.jmcworld</b> и делает всю работу за вас.
+            </p>
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-12">
+                <button onclick="openModal('eulaModal')" class="btn-primary pulse-btn bg-green-600 hover:bg-green-500 text-white px-10 py-4 rounded-xl font-bold flex items-center justify-center text-lg">
+                    <i class="fas fa-download mr-2"></i> Скачать JMCInstaller
+                </button>
+                <a href="https://t.me/javaminecraftworld" target="_blank" class="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-10 py-4 rounded-xl font-bold transition flex items-center justify-center">
+                    <i class="fab fa-telegram-plane mr-2"></i> Найти моды в ТГ
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция О программе -->
+    <section id="about" class="py-20 bg-white/[0.01]">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold mb-6">Как это устроено?</h2>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        Принцип работы прост и надежен. Внутри каждого архива <b>.jmcworld</b> должен находиться файл <b>install.json</b>. В нем прописана инструкция, по которой программа распределяет файлы в нужные папки Minecraft.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-4">
+                            <div class="mt-1 text-green-500"><i class="fas fa-list-check"></i></div>
+                            <div>
+                                <h4 class="font-semibold text-white">Инструкция в install.json</h4>
+                                <p class="text-sm text-gray-500">Программа считывает ваши настройки и безошибочно копирует файлы по указанным путям.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="mt-1 text-green-500"><i class="fas fa-trash-alt"></i></div>
+                            <div>
+                                <h4 class="font-semibold text-white">Раздел удаления</h4>
+                                <p class="text-sm text-gray-500">Если контент больше не нужен, его можно легко удалить прямо через интерфейс программы.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass-card p-6 rounded-2xl text-center border-green-500/20 js-tilt" data-tilt-max="15" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.2">
+                        <div class="text-3xl font-bold text-green-500 mb-2 font-mono tilt-inner">{ }</div>
+                        <div class="text-xs uppercase tracking-wider text-gray-500 font-bold">JSON Конфиг</div>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl text-center js-tilt" data-tilt-max="15" data-tilt-speed="400">
+                        <div class="text-3xl font-bold text-green-500 mb-2 tilt-inner"><i class="fas fa-bolt-lightning"></i></div>
+                        <div class="text-xs uppercase tracking-wider text-gray-500 font-bold">Умный движок</div>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl text-center js-tilt" data-tilt-max="15" data-tilt-speed="400">
+                        <div class="text-3xl font-bold text-green-500 mb-2 tilt-inner"><i class="fas fa-folder-tree"></i></div>
+                        <div class="text-xs uppercase tracking-wider text-gray-500 font-bold">Пути .minecraft</div>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl text-center js-tilt" data-tilt-max="15" data-tilt-speed="400">
+                        <div class="text-3xl font-bold text-green-500 mb-2 tilt-inner"><i class="fas fa-shield-alt"></i></div>
+                        <div class="text-xs uppercase tracking-wider text-gray-500 font-bold">Безопасно</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Как это работает -->
+    <section id="how" class="py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold mb-12 text-center">Всего 3 простых шага</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="relative glass-card p-6 rounded-2xl js-tilt" data-tilt-max="10">
+                    <div class="step-number tilt-inner">1</div>
+                    <h3 class="text-xl font-bold mb-3">Скачай файл</h3>
+                    <p class="text-gray-400 text-sm">Найди подходящий контент в <a href="https://t.me/javaminecraftworld" class="text-green-500 hover:underline">нашем Telegram</a> и сохрани файл <b>.jmcworld</b>.</p>
+                </div>
+                <div class="relative glass-card p-6 rounded-2xl js-tilt" data-tilt-max="10">
+                    <div class="step-number tilt-inner">2</div>
+                    <h3 class="text-xl font-bold mb-3">Запусти JMCWorld</h3>
+                    <p class="text-gray-400 text-sm">Укажи директорию игры <b>.minecraft</b> и выбери скачанный файл для обработки.</p>
+                </div>
+                <div class="relative glass-card p-6 rounded-2xl js-tilt" data-tilt-max="10">
+                    <div class="step-number tilt-inner">3</div>
+                    <h3 class="text-xl font-bold mb-3">Готово!</h3>
+                    <p class="text-gray-400 text-sm">Нажми «Установить» — программа перенесет файлы согласно инструкции из install.json.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Возможности -->
+    <section id="features" class="py-20 bg-green-600">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-black mb-6 text-black">Создавай свои пакеты</h2>
+            <p class="text-green-900 text-lg mb-10 max-w-2xl mx-auto font-medium">
+                Вы можете самостоятельно создавать самоустановочные карты. Это потребует подготовки структуры файлов и написания конфигурации.
+            </p>
+            <div class="grid md:grid-cols-2 gap-6 text-left mb-10">
+                <div class="bg-black p-8 rounded-3xl shadow-xl flex flex-col js-tilt" data-tilt-max="5">
+                    <i class="fas fa-pencil-ruler text-green-500 text-3xl mb-4 tilt-inner"></i>
+                    <h4 class="text-xl font-bold mb-2">Подготовка пакета</h4>
+                    <p class="text-gray-400 text-sm mb-6">Соберите ваши файлы Minecraft и составьте <b>install.json</b> по инструкции программы. JMCWorld поможет упаковать это в единый файл.</p>
+                    <div class="mt-auto pt-4 flex flex-wrap gap-3">
+                        <a href="https://jmcworlddevguide1.vercel.app/" target="_blank" class="inline-flex items-center text-sm font-bold bg-green-500/10 hover:bg-green-500/20 text-white px-4 py-2.5 rounded-xl border border-green-500/30 transition-all group">
+                            <i class="fas fa-book-open mr-2 text-green-500 group-hover:scale-110 transition"></i>
+                            Документация
+                        </a>
+                        <a href="https://t.me/JMCWorldBot" target="_blank" class="inline-flex items-center text-sm font-bold bg-blue-500/10 hover:bg-blue-500/20 text-white px-4 py-2.5 rounded-xl border border-blue-500/30 transition-all group">
+                            <i class="fas fa-lightbulb mr-2 text-blue-400 group-hover:scale-110 transition"></i>
+                            Предложить идею
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-black p-8 rounded-3xl shadow-xl js-tilt" data-tilt-max="5">
+                    <i class="fas fa-share-nodes text-green-500 text-3xl mb-4 tilt-inner"></i>
+                    <h4 class="text-xl font-bold mb-2">Делись в Telegram</h4>
+                    <p class="text-gray-400 text-sm">Публикуйте готовые .jmcworld на своем канале. Ваши подписчики оценят возможность быстрой установки без лишних вопросов.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="py-12 border-t border-white/5">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left mb-8">
+                <div class="mb-6 md:mb-0">
+                    <div class="text-xl font-bold mb-2">JMCWorld Project</div>
+                    <p class="text-gray-500 text-sm">Удобная утилита для автоматизации Minecraft Java Edition.</p>
+                </div>
+                <div class="flex flex-col md:flex-row items-center md:space-x-12 space-y-4 md:space-y-0">
+                    <div class="flex flex-col space-y-2 text-sm text-gray-500">
+                        <button onclick="openModal('privacyModal')" class="hover:text-white transition">Политика конфиденциальности</button>
+                        <button onclick="openModal('disclaimerModal')" class="hover:text-white transition">Отказ от ответственности</button>
+                    </div>
+                    <div class="flex space-x-6">
+                        <a href="https://t.me/javaminecraftworld" target="_blank" class="text-gray-400 hover:text-white transition text-2xl" title="Telegram Канал"><i class="fab fa-telegram"></i></a>
+                        <a href="https://t.me/JMCWorldBot" target="_blank" class="text-gray-400 hover:text-blue-400 transition text-2xl" title="Бот / Предложения"><i class="fas fa-robot"></i></a>
+                        <a href="https://github.com/scriptmanloader/DownloadJMCLoader" target="_blank" class="text-gray-400 hover:text-white transition text-2xl" title="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center text-gray-600 text-xs pt-8 border-t border-white/5">
+                &copy; 2024 JMCWorld Team. Не является официальным продуктом Mojang.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Блокировка горячих клавиш
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && (e.key === 'u' || e.key === 'c' || e.key === 's' || e.key === 'p')) {
+                e.preventDefault();
+            }
+            if (e.key === 'F12') {
+                e.preventDefault();
+            }
+        });
+
+        // Плавный скролл
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href.startsWith('#')) {
+                    e.preventDefault();
+                    document.querySelector(href).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // 3D Tilt
+        VanillaTilt.init(document.querySelectorAll(".js-tilt"), {
+            max: 15,
+            speed: 400,
+            glare: true,
+            "max-glare": 0.2,
+            perspective: 1000,
+            scale: 1.02
+        });
+
+        // Modal Logic
+        const checkbox = document.getElementById('eulaCheckbox');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('active');
+            if (!document.getElementById('eulaModal').classList.contains('active')) {
+                document.body.style.overflow = '';
+            }
+        }
+
+        checkbox.addEventListener('change', function() {
+            if (this.checked) {
+                downloadBtn.classList.remove('opacity-50', 'pointer-events-none');
+                downloadBtn.classList.add('pulse-btn');
+            } else {
+                downloadBtn.classList.add('opacity-50', 'pointer-events-none');
+                downloadBtn.classList.remove('pulse-btn');
+            }
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) closeModal(this.id);
+            });
+        });
+
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                card.style.setProperty('--x', `${x}%`);
+                card.style.setProperty('--y', `${y}%`);
+            });
+        });
+    </script>
+</body>
+</html>
